@@ -8,8 +8,6 @@
 
 # Tasker
 
-# Tasker
-
 A local-first Windows desktop app for tasks, events and habits, built with Rust (`tao` + `wry` / WebView2) and an HTML/CSS/JavaScript UI.
 
 ## Features
