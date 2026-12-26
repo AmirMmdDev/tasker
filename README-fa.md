@@ -5,6 +5,8 @@
 [![Persian Readme](https://img.shields.io/badge/Persian-Readme-green?style=flat)](https://github.com/AmirMmdDev/tasker/blob/main/README-fa.md)
 
 [![Download | Windows](https://img.shields.io/badge/Download-Windows-0078D6?style=flat&logo=windows&logoColor=white)](https://github.com/AmirMmdDev/tasker/releases/tag/beta)
+<div dir="rtl">
+
 # Tasker
 
 برنامه‌ی دسکتاپ ویندوز برای مدیریت کارها، رویدادها و عادت‌ها، ساخته‌شده با Rust (کتابخانه‌های `tao` و `wry` روی WebView2) و رابط کاربری HTML/CSS/JavaScript.
@@ -13,7 +15,10 @@
 - کار با اولویت، تاریخ، ساعت، توضیحات و زیرکار
 - تقویم هفتگی با رویدادهای ساعت‌دار، تمام‌روز، روزانه و هفتگی
 - ماتریس آیزنهاور، تایمر پومودورو و پیگیری عادت
+- بخش درسی: دروس، تاریخ امتحان‌ها با شمارش معکوس، تایمر تمرکز با ثبت زمان مطالعه‌ی هر درس و هدف هفتگی
+- تقویم میلادی یا شمسی که از Settings قابل تغییر است
 - لیست‌های دلخواه، جستجو و چند پروفایل
+- میانبرها: `n` کار جدید، `c` رویداد جدید، `t` تقویم این هفته
 - ذخیره‌ی داده روی کامپیوتر خودتان (بدون همگام‌سازی ابری)
 
 ## پیش‌نیازها
@@ -40,16 +45,20 @@
 ## ساخت از سورس
 به Rust (با target زیر)، MinGW-w64 و NSIS نیاز دارید.
 
+<div dir="ltr">
+
 ```
 rustup target add x86_64-pc-windows-gnu
 cargo build --release --target x86_64-pc-windows-gnu
 makensis installer\tasker.nsi
 ```
 
+</div>
 
 خروجی در `installer\Tasker-Setup.exe` ساخته می‌شود.
 
 ## ساختار پروژه
+<div dir="ltr">
 
 ```
 src/main.rs              window and data storage
@@ -57,12 +66,14 @@ ui/index.html            interface and app logic
 installer/tasker.nsi     Windows installer script
 ```
 
+</div>
+
 ## محدودیت‌ها
 - کشیدن و رها کردن، نمای ماهانه و دعوت افراد وجود ندارد.
 - ویرایش یا حذف رویداد تکرارشونده روی کل سری اعمال می‌شود.
-- هنوز روی ویندوز واقعی تست نشده است.
+</div>
 
-## Authors
+## سازندگان
 
 - [@AmirMmdDev](https://github.com/AmirMmdDev)
 - [@NYCDevM](https://github.com/NYCDevM)
