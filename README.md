@@ -14,7 +14,10 @@ A local-first Windows desktop app for tasks, events and habits, built with Rust 
 - Tasks with priority, date, time, description and subtasks
 - Weekly calendar with timed, all-day, daily and weekly events
 - Eisenhower Matrix, Pomodoro timer and habit tracker
+- Study section: courses, exam dates with countdown, focus timer with per-course study time and a weekly goal
+- Gregorian or Persian (Jalali) calendar, switchable in Settings
 - Custom lists, search and multiple profiles
+- Shortcuts: `n` new task, `c` new event, `t` calendar this week
 - Data stays on your computer (no cloud sync)
 
 ## Requirements
