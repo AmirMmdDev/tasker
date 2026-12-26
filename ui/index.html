@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tasker — Desktop Productivity App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #071014;
+      --bg-panel: rgba(11, 22, 28, 0.72);
+      --bg-panel-elevated: rgba(15, 30, 38, 0.82);
+      --bg-row: rgba(16, 33, 42, 0.62);
+      --bg-row-hover: rgba(21, 44, 56, 0.82);
+      --border-glass: rgba(0, 229, 192, 0.16);
+      --border-subtle: rgba(148, 184, 196, 0.12);
+      --teal: #00E5C0;
+      --teal-soft: rgba(0, 229, 192, 0.16);
+      --teal-glow: rgba(0, 229, 192, 0.34);
+      --amber: #FFB300;
+      --amber-soft: rgba(255, 179, 0, 0.16);
+      --purple: #8B7CFF;
+      --gray: #6B7E88;
+      --text-main: #EAF4F6;
+      --text-muted: #8FA6B0;
+      --text-dim: #5A707A;
+      --radius-panel: 18px;
+      --radius-chip: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: "Inter", "Vazirmatn", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient corner glows */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 8% 12%, rgba(0, 229, 192, 0.14), transparent 36%),
+        radial-gradient(circle at 92% 88%, rgba(255, 179, 0, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(0, 229, 192, 0.07), transparent 45%),
+        var(--bg-base);
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: 62px 1fr;
+      width: 100vw;
+      height: 100vh;
+      padding: 14px;
+      gap: 14px;
+    }
+
+    .glass {
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-panel);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 16px;
+      border-radius: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 210px;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand strong {
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .brand span.light {
+      font-weight: 300;
+      color: var(--text-muted);
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 420px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 36px;
+      padding: 0 14px 0 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(7, 16, 20, 0.55);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: rgba(0, 229, 192, 0.5);
+      box-shadow: 0 0 0 3px rgba(0, 229, 192, 0.12);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(7, 16, 20, 0.65);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .segmented button.active {
+      background: rgba(0, 229, 192, 0.16);
+      color: var(--teal);
+      box-shadow: inset 0 0 0 1px rgba(0, 229, 192, 0.35);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(7, 16, 20, 0.55);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(0, 229, 192, 0.35);
+    }
+
+    .amber-dot {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00E5C0, #0A5C66);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: #051014;
+      border: 1.5px solid rgba(0, 229, 192, 0.55);
+    }
+
+    /* Main 3-Column Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 248px 1fr 350px;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      padding: 16px 14px;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .user-meta .name {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .user-meta .sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .nav-group-title {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      padding: 0 10px 6px;
+      font-weight: 600;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: rgba(0, 229, 192, 0.28);
+      font-weight: 500;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary-pill {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #00F5CE, #00C9A7);
+      color: #041316;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: 0 0 24px var(--teal-glow);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-primary-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 32px rgba(0, 229, 192, 0.5);
+    }
+
+    /* Center Column */
+    .center-col {
+      position: relative;
+      padding: 22px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Faint circuit & skyline watermark */
+    .watermark {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.07;
+      z-index: 0;
+    }
+
+    .center-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .today-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .today-header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .today-header .date {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-label {
+      text-align: right;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-label strong {
+      display: block;
+      color: var(--teal);
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-add {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 6px 14px;
+      border-radius: 14px;
+      background: rgba(7, 16, 20, 0.65);
+      border: 1px solid var(--border-glass);
+    }
+
+    .quick-add input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .quick-add button {
+      border: none;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .group-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-row);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .task-row:hover {
+      background: var(--bg-row-hover);
+    }
+
+    .task-row.selected {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 1px rgba(0, 229, 192, 0.35), 0 0 22px rgba(0, 229, 192, 0.12);
+    }
+
+    .task-row.done .task-title {
+      text-decoration: line-through;
+      opacity: 0.45;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .checkbox.amber { border-color: var(--amber); }
+    .checkbox.gray { border-color: var(--gray); }
+
+    .checkbox.checked {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #041316;
+      box-shadow: 0 0 10px rgba(0, 229, 192, 0.45);
+    }
+
+    .task-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip.tag {
+      color: var(--teal);
+      background: rgba(0, 229, 192, 0.11);
+    }
+
+    .chip.amber {
+      color: var(--amber);
+      background: rgba(255, 179, 0, 0.13);
+    }
+
+    /* Right Panel */
+    .inspector {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .inspector h2 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.35;
+    }
+
+    .notes-box {
+      width: 100%;
+      min-height: 82px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(7, 16, 20, 0.55);
+      color: var(--text-muted);
+      font-family: inherit;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+
+    .meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      font-size: 11.5px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .subtasks {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .subtask-item.done {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    /* Pomodoro Card */
+    .pomodoro-card {
+      margin-top: auto;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(14, 30, 38, 0.85), rgba(8, 17, 22, 0.92));
+      border: 1px solid rgba(0, 229, 192, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timer-ring {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: grid;
+      place-items: center;
+    }
+
+    .timer-ring svg {
+      transform: rotate(-90deg);
+      width: 132px;
+      height: 132px;
+    }
+
+    .timer-text {
+      position: absolute;
+      text-align: center;
+    }
+
+    .timer-text .clock {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-text .mode {
+      font-size: 10.5px;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .btn-timer {
+      padding: 8px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 229, 192, 0.45);
+      background: rgba(0, 229, 192, 0.14);
+      color: var(--teal);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-timer:hover {
+      background: rgba(0, 229, 192, 0.24);
+    }
+
+    /* Kanban / Calendar alternate view */
+    .alt-view {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .alt-view.active {
+      display: grid;
+    }
+
+    .kanban-col {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(7, 16, 20, 0.55);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kanban-col h3 {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar glass">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M19.5 14.8A7.5 7.5 0 0 1 9.2 4.5a7.5 7.5 0 1 0 10.3 10.3Z" fill="#FFB300"/>
+        </svg>
+        <div><strong>Tasker</strong></div>
+      </div>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input id="searchInput" type="text" placeholder="Search tasks, tags, or lists…" />
+      </div>
+
+      <div class="segmented" id="viewSwitcher">
+        <button class="active" data-view="list">List</button>
+        <button data-view="kanban">Kanban</button>
+        <button data-view="calendar">Calendar</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" title="Sync" id="syncBtn">↻</button>
+        <button class="icon-btn" title="Notifications">
+          🔔<span class="amber-dot"></span>
+        </button>
+        <div class="avatar">MV</div>
+      </div>
+    </header>
+
+    <!-- Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar glass">
+        <div class="user-card">
+          <div class="avatar">M</div>
+          <div class="user-meta">
+            <div class="name">Mohammad</div>
+            <div class="sub">Midnight Focus</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="nav-group-title">Views</div>
+          <div class="nav-list">
+            <div class="nav-item active"><span class="nav-left">☀️ Today</span><span class="badge" id="todayCount">4</span></div>
+            <div class="nav-item"><span class="nav-left">📅 Next 7 Days</span><span class="badge">11</span></div>
+            <div class="nav-item"><span class="nav-left">🗓️ Calendar</span></div>
+            <div class="nav-item"><span class="nav-left">⊞ Eisenhower Matrix</span></div>
+            <div class="nav-item"><span class="nav-left">⏱️ Pomodoro</span></div>
+            <div class="nav-item"><span class="nav-left">✓ Habits</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="nav-group-title">Lists</div>
+          <div class="nav-list">
+            <div class="nav-item"><span class="nav-left"><span class="dot" style="background:#FFB300"></span>Work</span><span class="badge">2</span></div>
+            <div class="nav-item"><span class="nav-left"><span class="dot" style="background:#8B7CFF"></span>University</span><span class="badge">3</span></div>
+            <div class="nav-item"><span class="nav-left"><span class="dot" style="background:#00E5C0"></span>Personal</span><span class="badge">2</span></div>
+            <div class="nav-item"><span class="nav-left"><span class="dot" style="background:#38BDF8"></span>Projects</span><span class="badge">4</span></div>
+          </div>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="nav-item"><span class="nav-left">⚙️ Settings</span></div>
+          <button class="btn-primary-pill" id="focusQuickAddBtn">＋ New Task</button>
+        </div>
+      </aside>
+
+      <!-- Center Column -->
+      <section class="center-col glass">
+        <!-- Faint circuit & night-city watermark -->
+        <svg class="watermark" viewBox="0 0 900 500" fill="none" stroke="#00E5C0" stroke-width="1.2">
+          <path d="M40 460V340h50v-60h45v-90h60v120h55V220h50v240" />
+          <path d="M520 460V290h55v-75h65v110h50V190h60v270" />
+          <path d="M120 90h190l35 35h180" stroke-dasharray="6 6" />
+          <circle cx="345" cy="125" r="4" fill="#FFB300" stroke="none" />
+        </svg>
+
+        <div class="center-content">
+          <div class="today-header">
+            <div>
+              <h1>Today</h1>
+              <div class="date">Monday, Dec 21, 2026</div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <strong id="progressPct">25%</strong>
+                <span id="progressRatio">1 / 4 completed</span>
+              </div>
+              <svg width="48" height="48" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="19" stroke="rgba(255,255,255,0.1)" stroke-width="4" fill="none"/>
+                <circle id="progressRing" cx="24" cy="24" r="19" stroke="#00E5C0" stroke-width="4" fill="none"
+                  stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="89.5"
+                  transform="rotate(-90 24 24)" />
+              </svg>
+            </div>
+          </div>
+
+          <form class="quick-add" id="quickAddForm">
+            <span style="color:var(--teal);font-weight:700;">＋</span>
+            <input id="quickAddInput" type="text" placeholder="Add a task… (e.g. Deploy API build @6pm)" />
+            <button type="submit">Add</button>
+          </form>
+
+          <div id="listView">
+            <div class="group-title"><span style="color:var(--amber)">⚑</span> High Priority</div>
+            <div class="task-list" id="highList"></div>
+
+            <div class="group-title"><span style="color:var(--teal)">⚑</span> Medium Priority</div>
+            <div class="task-list" id="medList"></div>
+
+            <div class="group-title"><span style="color:var(--gray)">⚑</span> Low Priority</div>
+            <div class="task-list" id="lowList"></div>
+          </div>
+
+          <div class="alt-view" id="kanbanView">
+            <div class="kanban-col"><h3>High</h3><div id="kbHigh" class="task-list"></div></div>
+            <div class="kanban-col"><h3>Medium</h3><div id="kbMed" class="task-list"></div></div>
+            <div class="kanban-col"><h3>Low</h3><div id="kbLow" class="task-list"></div></div>
+          </div>
+
+          <div class="alt-view" id="calendarView">
+            <div class="kanban-col"><h3>Morning</h3><div class="chip">09:00 AM · Review PR feedback</div></div>
+            <div class="kanban-col"><h3>Afternoon</h3><div class="chip amber">02:00 PM · Discrete Math set</div></div>
+            <div class="kanban-col"><h3>Evening</h3><div class="chip tag">05:30 PM · Bot webhook</div><div class="chip">07:00 PM · Gym</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Inspector -->
+      <aside class="inspector glass" id="inspector">
+        <div class="meta-grid">
+          <span class="meta-pill" id="inspPriority">⚑ Medium</span>
+          <span class="meta-pill">📅 Today, Dec 21</span>
+          <span class="meta-pill">🔔 5:30 PM</span>
+        </div>
+
+        <h2 id="inspTitle">Ship Telegram bot webhook refactor</h2>
+        <textarea class="notes-box" id="inspNotes">Refactor webhook endpoints for reliability, verify payload signatures, and add rate-limiting logs.</textarea>
+
+        <div class="meta-grid" id="inspTags">
+          <span class="chip tag">#projects</span>
+          <span class="chip tag">#python</span>
+        </div>
+
+        <div>
+          <div class="group-title">Subtasks</div>
+          <div class="subtasks" id="inspSubtasks"></div>
+        </div>
+
+        <div class="pomodoro-card">
+          <div class="timer-ring">
+            <svg viewBox="0 0 132 132">
+              <defs>
+                <linearGradient id="pomoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#00E5C0" />
+                  <stop offset="100%" stop-color="#FFB300" />
+                </linearGradient>
+              </defs>
+              <circle cx="66" cy="66" r="56" stroke="rgba(255,255,255,0.08)" stroke-width="8" fill="none" />
+              <circle id="pomoArc" cx="66" cy="66" r="56" stroke="url(#pomoGrad)" stroke-width="8" fill="none"
+                stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="0" />
+            </svg>
+            <div class="timer-text">
+              <div class="clock" id="pomoClock">25:00</div>
+              <div class="mode">Focus</div>
+            </div>
+          </div>
+          <button class="btn-timer" id="pomoToggle">Start</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const day=(n=0,from)=>{const d=from?new Date(from+"T12:00"):new Date();d.setDate(d.getDate()+n);return iso(d)};
+const uid=()=>Date.now()+Math.floor(Math.random()*1000);
+const profile=(name)=>({name,tasks:[],habits:[],courses:[],study:[],goal:10,lists:[["Work","#FFB300"],["University","#8B7CFF"],["Personal","#00E5C0"],["Projects","#38BDF8"]].map(([n,color])=>({id:"#"+n.toLowerCase(),name:n,color}))});
+const pad=n=>String(n).padStart(2,"0");
+const g2j=(gy,gm,gd)=>{const m=[0,31,59,90,120,151,181,212,243,273,304,334],y2=gm>2?gy+1:gy;let d=355666+365*gy+~~((y2+3)/4)-~~((y2+99)/100)+~~((y2+399)/400)+gd+m[gm-1],jy=-1595+33*~~(d/12053);d%=12053;jy+=4*~~(d/1461);d%=1461;if(d>365){jy+=~~((d-1)/365);d=(d-1)%365}return[jy,d<186?1+~~(d/31):7+~~((d-186)/30),1+(d<186?d%31:(d-186)%30)]};
+const j2g=(jy,jm,jd)=>{jy+=1595;let d=-355668+365*jy+~~(jy/33)*8+~~((jy%33+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186),gy=400*~~(d/146097);d%=146097;if(d>36524){gy+=100*~~(--d/36524);d%=36524;if(d>=365)d++}gy+=4*~~(d/1461);d%=1461;if(d>365){gy+=~~((d-1)/365);d=(d-1)%365}let gd=d+1,gm=0;const a=[0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31];for(;gm<13&&gd>a[gm];gm++)gd-=a[gm];return[gy,gm,gd]};
+const iso2j=i=>g2j(...i.split("-").map(Number));
+const inDate=i=>{if(db.cal!=="j"||!i)return i;const[y,m,d]=iso2j(i);return`${y}/${pad(m)}/${pad(d)}`};
+const j2iso=t=>{const m=/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/.exec(t.trim().replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776));if(!m)return null;const j=m.slice(1).map(Number),[a,b,c]=j2g(...j);const r=`${a}-${pad(b)}-${pad(c)}`;return iso2j(r).join()===j.join()?r:null};
+const fmt=(i,o)=>new Date(i+"T12:00").toLocaleDateString(db.cal==="j"?"fa-IR-u-ca-persian-nu-latn":"en-US",o);
+const fd=i=>db.cal==="j"?fmt(i,{year:"numeric",month:"short",day:"numeric"}):i;
+const wd=i=>(new Date(i+"T12:00").getDay()+(db.cal==="j"?1:0))%7;
+const dn=i=>db.cal==="j"?iso2j(i)[2]:+i.slice(8);
+const mk=i=>db.cal==="j"?iso2j(i).slice(0,2).join():i.slice(0,7);
+
+let db={cur:0,profiles:[profile("NoName")]};
+try{const s=decodeURIComponent(window.__SAVED__||"");if(s){const o=JSON.parse(s);
+  if(o.profiles)db=o;else db.profiles[0].tasks=(o.tasks||[]).map(t=>({...t}))}}catch(e){window.__LOCK__=true;alert("tasks.json is damaged and will not be overwritten.")}
+let P,view="list",filter="today",sel=null,week=0;
+const use=()=>{P=db.profiles[db.cur]||db.profiles[db.cur=0];P.courses??=[];P.study??=[];P.goal??=10;P.habits??=[]};use();
+const save=()=>{if(!window.__LOCK__)window.ipc?.postMessage(JSON.stringify(db))};
+const commit=()=>{save();render()};
+const list=id=>P.lists.find(l=>l.id===id)||P.courses.find(c=>c.id===id)||{name:"No list",color:"#6B7E88"};
+const opts=()=>[...P.lists,...P.courses].map(l=>[l.id,l.name]);
+const occurs=(t,d)=>t.date===d||(t.date<d&&(t.repeat==="daily"||t.repeat==="weekly"&&new Date(d+"T12:00").getDay()===new Date(t.date+"T12:00").getDay()));
+const match=(t,f)=>f==="today"?(t.event?occurs(t,day()):t.date<=day()):f==="week"?(t.event?[0,1,2,3,4,5,6].some(n=>occurs(t,day(n))):t.date<=day(6)):f==="all"?true:t.tag===f;
+
+document.head.insertAdjacentHTML("beforeend",`<style>
+body{font-family:"Segoe UI",Vazirmatn,Tahoma,system-ui,sans-serif}
+.task-row,.nav-item,.chip,.b{transition:background .15s,transform .15s,box-shadow .15s}
+.task-row{border-radius:12px}.task-row:hover{transform:translateX(2px);box-shadow:0 4px 14px #0005}
+.checkbox{border-radius:50%!important}.done .task-title{opacity:.45;text-decoration:line-through}
+.nav-item{border-radius:10px}.nav-item:hover{background:var(--bg-row-hover)}.nav-item small{opacity:0;margin-inline-start:6px}.nav-item:hover small{opacity:.7}
+.modal{backdrop-filter:blur(4px)}.modal form{animation:pop .16s ease;box-shadow:0 20px 60px #000a}@keyframes pop{from{transform:scale(.95);opacity:0}}
+.b:hover{box-shadow:0 0 0 1px var(--teal-glow),0 4px 14px var(--teal-soft)}
+.ev{box-shadow:0 1px 4px #0006;transition:filter .15s}.ev:hover{filter:brightness(1.12);z-index:3}
+.col:hover{background-color:#ffffff05}
+.mini{font-size:12px}.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin-top:6px}.mg i{color:var(--text-muted);font-style:normal}
+.mc{width:100%;max-width:28px;aspect-ratio:1/1;display:grid;place-items:center;padding:0;margin:0 auto;border-radius:50%;cursor:pointer}.mc:hover{background:var(--bg-row-hover)}.mc.now{background:var(--teal);color:#051014;font-weight:700}
+.bar{height:7px;border-radius:7px;background:#ffffff14;margin:6px 0}.bar>i{display:block;height:100%;max-width:100%;background:var(--teal);border-radius:7px;transition:width .3s}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+html,body{overflow:hidden}
+.checkbox{box-sizing:border-box;width:18px;height:18px;min-width:18px;aspect-ratio:1/1}
+.checkbox.checked::after{content:"";display:block;width:4px;height:8px;border:solid #041316;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.app-shell{box-sizing:border-box;width:100%;height:100%;overflow:hidden}
+.workspace{grid-template-columns:minmax(190px,248px) minmax(0,1fr) minmax(270px,350px)!important}
+.sidebar,.center-content,.inspector{min-width:0;min-height:0}.inspector{overflow-y:auto}
+.topbar,.search-box{min-width:0}
+@media (max-width:1150px){.app-shell{padding:10px;gap:10px}.workspace{gap:10px;grid-template-columns:minmax(170px,210px) minmax(0,1fr) minmax(250px,290px)!important}}
+@media (max-width:950px){.workspace{grid-template-columns:minmax(150px,190px) minmax(0,1fr)!important}
+.inspector{display:none}body.has-sel .inspector{display:flex;position:fixed;z-index:20;top:76px;right:12px;bottom:12px;width:min(340px,calc(100vw - 24px));background:#0b161c;box-shadow:0 10px 40px #000a}
+.quad{grid-template-columns:1fr}.task-meta .chip:nth-child(n+2){display:none}}
+@media (max-height:640px){.scroll{height:240px}}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#ffffff22;border-radius:8px}
+</style><style>
+.modal{position:fixed;inset:0;z-index:50;background:#000a;display:grid;place-items:center}
+.modal form{width:420px;max-height:90vh;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:9px;background:#0f1e26;border:1px solid var(--border-glass);border-radius:16px}
+.modal input,.modal select,.modal textarea{width:100%;padding:8px;border-radius:9px;border:1px solid var(--border-subtle);background:#071014;color:var(--text-main);font:inherit;color-scheme:dark}
+.modal input[type=color]{height:38px;padding:3px}.modal label{font-size:12px;color:var(--text-muted)}
+.b{padding:8px 13px;border-radius:9px;border:1px solid var(--border-glass);background:var(--teal-soft);color:var(--teal);cursor:pointer;font:inherit}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#extra{display:none}.quad{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quad .kanban-col{min-height:170px}
+.wk{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));font-size:11px}.hd{text-align:center;padding:5px;color:var(--text-muted)}.hd.now{color:var(--teal);font-weight:700}
+.col{position:relative;height:1152px;border-left:1px solid var(--border-subtle);background:repeating-linear-gradient(transparent 0 47px,var(--border-subtle) 47px 48px)}
+.ev{position:absolute;overflow:hidden;border-radius:6px;padding:2px 5px;color:#051014;cursor:pointer;border:1px solid #071014}.ad{border-radius:5px;padding:2px 4px;margin:1px;color:#051014;cursor:pointer}
+.scroll{height:max(260px,calc(100vh - 390px));overflow:auto}</style>`);
+$(".center-content").insertAdjacentHTML("beforeend",'<div id="extra"></div>');
+
+function modal(title,fields,ok,del){
+  $(".modal")?.remove();
+  const m=document.createElement("div");m.className="modal";
+  m.innerHTML=`<form><h3>${title}</h3>${fields.map(([k,label,type,v,o])=>`<label>${label}${type==="select"?`<select name="${k}">${o.map(([a,b])=>`<option value="${esc(a)}" ${a===v?"selected":""}>${esc(b)}</option>`).join("")}</select>`:type==="textarea"?`<textarea name="${k}" rows="3" dir="auto">${esc(v)}</textarea>`:`<input name="${k}" type="${type==="date"&&db.cal==="j"?"text":type}" value="${esc(type==="date"?inDate(v):v)}" dir="auto" ${type==="date"&&db.cal==="j"?'placeholder="1405/01/01"':""}>`}</label>`).join("")}
+  <div class="row"><button class="b">Save</button><button type="button" class="b" data-x>Cancel</button>${del?'<button type="button" class="b" data-d>Delete</button>':""}</div></form>`;
+  document.body.append(m);
+  m.querySelector("form").onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));for(const f of fields)if(f[2]==="date"&&db.cal==="j"){const g=j2iso(v[f[0]]);if(!g){alert("Invalid date. Use YYYY/MM/DD (Persian).");return}v[f[0]]=g}if(ok(v)!==false){m.remove();commit()}};
+  m.querySelector("[data-x]").onclick=()=>m.remove();
+  if(del)m.querySelector("[data-d]").onclick=()=>{if(confirm("Delete?")){del();m.remove();commit()}};
+}
+function edit(t,preset={}){
+  const isNew=!t, ev=t?t.event:preset.event;
+  t=t||{id:uid(),title:"",date:day(),time:"",end:"",tag:P.lists[0]?.id||"",priority:"medium",notes:"",subtasks:[],repeat:"",place:"",...preset};
+  const common=[["title","Title","text",t.title],["date","Date","date",t.date],["time",ev?"Start (empty = all day)":"Time","time",t.time]];
+  const extra=ev?[["end","End","time",t.end],["repeat","Repeat","select",t.repeat,[["","Does not repeat"],["daily","Daily"],["weekly","Weekly"]]],["place","Location / link","text",t.place]]
+    :[["priority","Priority","select",t.priority,[["high","High"],["medium","Medium"],["low","Low"]]],["subs","Subtasks (one per line)","textarea",t.subtasks.map(s=>s.title??s).join("\n")]];
+  modal((isNew?"New ":"Edit ")+(ev?"event":"task"),[...common,...extra,["tag","List","select",t.tag,opts()],["notes","Description","textarea",t.notes]],v=>{
+    if(!v.title.trim()||!v.date){alert("Title and date are required.");return false}
+    if(v.end&&v.time&&v.end<=v.time){alert("End must be after start.");return false}
+    if(!ev){v.subtasks=v.subs.split("\n").filter(x=>x.trim()).map(x=>({title:x.trim(),done:!!t.subtasks.find(s=>s.title===x.trim())?.done}));delete v.subs}
+    Object.assign(t,v);if(isNew)P.tasks.unshift(t);sel=t.id;
+  },isNew?null:()=>{P.tasks=P.tasks.filter(x=>x!==t);sel=null});
+}
+function editList(l){modal(l?"Edit list":"New list",[["name","Name","text",l?.name||""],["color","Color","color",l?.color||"#00E5C0"]],v=>{
+  if(!v.name.trim())return false;if(l)Object.assign(l,v);else P.lists.push({id:"#"+v.name.trim().toLowerCase().replace(/\s+/g,"-")+"-"+uid(),...v})},
+  l&&(()=>{P.lists=P.lists.filter(x=>x!==l);if(filter===l.id)filter="today"}))}
+function settings(){modal("Settings",[["name","Your name","text",P.name],["cur","Active profile","select",String(db.cur),[...db.profiles.map((p,i)=>[String(i),p.name]),["new","＋ New profile"]]],["focus","Pomodoro focus (minutes)","number",db.focus||25],["brk","Break (minutes)","number",db.brk||5],["goal","Weekly study goal (hours)","number",P.goal],["cal","Calendar","select",db.cal||"g",[["g","Gregorian"],["j","Persian (Jalali)"]]]],v=>{
+  db.focus=Math.max(1,+v.focus||25);db.cal=v.cal;P.goal=Math.max(1,+v.goal||10);db.brk=Math.max(1,+v.brk||5);
+  if(v.cur==="new"){db.profiles.push(profile("NoName"));db.cur=db.profiles.length-1;use();sel=null;reset();setTimeout(settings)}
+  else if(+v.cur!==db.cur){db.cur=+v.cur;use();sel=null;filter="today"}else{P.name=v.name.trim()||"NoName";reset()}},
+  db.profiles.length>1&&(()=>{db.profiles.splice(db.cur,1);db.cur=0;use();sel=null}))}
+
+const row=t=>`<div class="task-row ${t.id===sel?"selected":""} ${t.done?"done":""}" data-id="${+t.id}"><div class="task-left">${t.kind==="exam"?"📝":t.event?"📅":`<div class="checkbox ${t.priority==="high"?"amber":t.priority==="low"?"gray":""} ${t.done?"checked":""}" data-check></div>`}<div class="task-title" dir="auto">${esc(t.title)}</div></div><div class="task-meta"><span class="chip">${t.time||"—"}</span><span class="chip" style="color:${esc(list(t.tag).color)}">${esc(list(t.tag).name)}</span></div></div>`;
+const col=(h,items)=>`<div class="kanban-col"><h3>${h}</h3>${items.map(row).join("")}</div>`;
+const mins=s=>+s.slice(0,2)*60+ +s.slice(3);
+function calendar(q){
+  const now=new Date(), start=day(week*7-wd(day())), days=[0,1,2,3,4,5,6].map(n=>day(n,start));
+  const on=d=>P.tasks.filter(t=>(t.event?occurs(t,d):t.date===d)&&t.title.toLowerCase().includes(q));
+  const box=t=>`background:${esc(list(t.tag).color)}`;
+  const timed=d=>{let lanes=[];const a=on(d).filter(t=>t.time).sort((x,y)=>x.time.localeCompare(y.time)).map(t=>{const s=mins(t.time),e=t.end?mins(t.end):s+60;let i=lanes.findIndex(v=>v<=s);if(i<0)i=lanes.length;lanes[i]=e;return{t,s,e,i}});
+    return a.map(({t,s,e,i})=>`<div class="ev" data-open="${+t.id}" style="${box(t)};top:${s*.8}px;height:${Math.max(20,(e-s)*.8)}px;left:${i*100/lanes.length}%;width:${100/lanes.length}%"><b dir="auto">${esc(t.title)}</b> ${t.time}</div>`).join("")};
+  return `<div class="row"><button class="b" data-week="-1">‹</button><button class="b" data-week="0">Today</button><button class="b" data-week="1">›</button><b>${fmt(start,{month:"long",year:"numeric"})}</b></div>
+  <div class="wk" style="scrollbar-gutter:stable;overflow-y:hidden"><div></div>${days.map(d=>`<div class="hd ${d===day()?"now":""}">${fmt(d,{weekday:"short",day:"numeric"})}${on(d).filter(t=>!t.time).map(t=>`<div class="ad" data-open="${+t.id}" style="${box(t)}">${esc(t.title)}</div>`).join("")}</div>`).join("")}</div>
+  <div class="scroll" style="scrollbar-gutter:stable"><div class="wk"><div>${[...Array(24)].map((_,h)=>`<div style="height:48px">${h}:00</div>`).join("")}</div>${days.map(d=>`<div class="col" data-day="${d}">${timed(d)}${d===day()?`<div style="position:absolute;left:0;right:0;top:${(now.getHours()*60+now.getMinutes())*.8}px;border-top:2px solid #ff5252;z-index:2"></div>`:""}</div>`).join("")}</div></div>`;
+}
+let phase="Focus",left=(db.focus||25)*60,timer=null,end=0;
+const total=()=>(phase==="Focus"?db.focus||25:db.brk||5)*60;
+const clock=()=>String(left/60|0).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+function draw(){$("#pomoClock").textContent=clock();$(".timer-text .mode").textContent=phase;$("#pomoArc").style.strokeDashoffset=2*Math.PI*56*(1-left/total());
+  $("#pomoToggle").textContent=timer?"Pause":"Start";if($("#big"))$("#big").textContent=clock(),$("#bigBtn").textContent=timer?"Pause":"Start",$("#phase").textContent=phase}
+function reset(){clearInterval(timer);timer=null;left=total();draw()}
+function toggle(){if(timer){clearInterval(timer);timer=null}else{end=Date.now()+left*1000;timer=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){const was=phase;if(was==="Focus"&&P.courses.some(c=>c.id===db.sc)){P.study.push({date:day(),course:db.sc,min:db.focus||25});save()}phase=was==="Focus"?"Break":"Focus";reset();alert(was+" finished!");render()}draw()},500)}draw()}
+
+function inspector(){
+  const t=P.tasks.find(t=>t.id===sel), el=$("#inspector");
+  $$("#inspector > :not(.pomodoro-card):not(#info)").forEach(x=>x.remove());
+  if(!$("#info"))el.insertAdjacentHTML("afterbegin",'<div id="info" style="display:flex;flex-direction:column;gap:12px"></div>');
+  if(!t){const open=P.tasks.filter(t=>!t.event&&!t.done),next=P.tasks.filter(t=>t.date>=day()&&!t.done).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,5);
+    $("#info").innerHTML=`<h2 dir="auto">Hi, ${esc(P.name)}</h2><div class="meta-grid"><span class="meta-pill">${open.length} open</span><span class="meta-pill">${open.filter(t=>t.date<day()).length} overdue</span></div>${mini()}<div class="group-title">Up next</div>${next.map(row).join("")||"Nothing scheduled."}<div class="row"><button class="b" data-new="task">＋ Task</button><button class="b" data-new="event">＋ Event</button></div>`;return}
+  $("#info").innerHTML=`<div class="meta-grid">${t.event?"":`<span class="meta-pill" data-pri>⚑ ${t.priority}</span>`}<span class="meta-pill">📅 ${fd(t.date)}</span><span class="meta-pill">🔔 ${t.time||"—"}${t.end?" – "+t.end:""}</span></div><h2 dir="auto">${esc(t.title)}</h2><div dir="auto">${esc(t.place)}</div><div class="notes-box" dir="auto" style="white-space:pre-wrap">${esc(t.notes)||"No description"}</div>
+  <div class="subtasks">${(t.subtasks||[]).map((s,i)=>`<div class="subtask-item ${s.done?"done":""}" data-sub="${i}">${s.done?"☑":"☐"} <span dir="auto">${esc(s.title??s)}</span></div>`).join("")}</div>
+  <div class="row"><button class="b" data-open="${+t.id}">Edit</button><button class="b" data-del>Delete</button><button class="b" data-close>Close</button></div>`;
+}
+function render(){
+  const q=$("#searchInput").value.trim().toLowerCase();
+  const items=P.tasks.filter(t=>match(t,filter)&&(t.title+list(t.tag).name).toLowerCase().includes(q));
+  const std=["list","kanban","calendar"].includes(view);
+  $$("#viewSwitcher button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+  $("#listView").style.display=view==="list"?"block":"none";$("#kanbanView").classList.toggle("active",view==="kanban");$("#calendarView").classList.remove("active");
+  $("#extra").style.display=std&&view!=="calendar"?"none":"block";
+  $("#quickAddForm").style.display=view==="list"||view==="kanban"?"":"none";
+  for(const [p,a,b] of [["high","#highList","#kbHigh"],["medium","#medList","#kbMed"],["low","#lowList","#kbLow"]])$(a).innerHTML=$(b).innerHTML=items.filter(t=>(t.priority||"medium")===p).map(row).join("");
+  const tasks=P.tasks.filter(t=>!t.event&&!t.done);
+  if(view==="calendar"){const y=$(".scroll")?.scrollTop??336;$("#extra").innerHTML=calendar(q);$(".scroll").scrollTop=y}
+  if(view==="matrix"){const urgent=t=>t.date<=day(1),imp=t=>t.priority!=="low";
+    $("#extra").innerHTML=`<div class="quad">${[["Do first",1,1],["Schedule",0,1],["Delegate",1,0],["Eliminate",0,0]].map(([h,u,i])=>col(h,tasks.filter(t=>urgent(t)==!!u&&imp(t)==!!i))).join("")}</div>`}
+  if(view==="pomodoro")$("#extra").innerHTML=`<div style="text-align:center"><h3 id="phase"></h3><div id="big" style="font-size:96px"></div><button class="b" id="bigBtn" data-pomo></button> <button class="b" data-reset>Reset</button></div>`;
+  if(view==="habits"){const d7=[6,5,4,3,2,1,0].map(n=>day(-n));
+    $("#extra").innerHTML=`<button class="b" data-habit="new">＋ New habit</button>${P.habits.map((h,i)=>`<div class="task-row"><b dir="auto" data-habit="${i}">${esc(h.name)} ✎</b><div class="row">${d7.map(d=>`<button class="b" data-h="${i}" data-d="${d}" title="${d}">${h.days.includes(d)?"✓":dn(d)}</button>`).join("")}</div></div>`).join("")||"<p>No habits yet.</p>"}`}
+  if(view==="study")$("#extra").innerHTML=study();
+  const done=items.filter(t=>t.done).length,n=items.filter(t=>!t.event).length,r=n?done/n:0;
+  $("#progressPct").textContent=Math.round(r*100)+"%";$("#progressRatio").textContent=`${done} / ${n} completed`;$("#progressRing").style.strokeDashoffset=119.38*(1-r);
+  $(".today-header h1").textContent={calendar:"Calendar",matrix:"Eisenhower Matrix",pomodoro:"Pomodoro",habits:"Habits",study:"Study"}[view]||(filter==="today"?"Today":filter==="week"?"Next 7 Days":list(filter).name);
+  $(".today-header .date").textContent=fmt(day(),{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  $(".user-meta .name").textContent=P.name;$$(".avatar").forEach(a=>a.textContent=[...P.name][0].toUpperCase());
+  const count=f=>P.tasks.filter(t=>!t.done&&match(t,f)).length;
+  const nav=(a,icon,label,on,badge="")=>`<div class="nav-item ${on?"active":""}" ${a}><span class="nav-left">${icon} ${label}</span>${badge===""?"":`<span class="badge">${badge}</span>`}</div>`;
+  const [views,lists]=$$(".nav-list");
+  views.innerHTML=[["today","☀️","Today"],["week","📅","Next 7 Days"]].map(([f,i,l])=>nav(`data-f="${f}"`,i,l,std&&view!=="calendar"&&filter===f,count(f))).join("")+[["calendar","🗓️","Calendar"],["matrix","⊞","Eisenhower Matrix"],["pomodoro","⏱️","Pomodoro"],["habits","✓","Habits"],["study","🎓","Study"]].map(([v,i,l])=>nav(`data-v="${v}"`,i,l,view===v)).join("");
+  lists.innerHTML=P.lists.map(l=>nav(`data-f="${esc(l.id)}"`,`<span class="dot" style="background:${esc(l.color)}"></span>`,esc(l.name)+` <small data-edit="${esc(l.id)}">✎</small>`,filter===l.id,count(l.id))).join("")+nav("data-addlist","＋","New list");
+  document.body.classList.toggle("has-sel",!!sel);inspector();draw();
+}
+document.addEventListener("click",e=>{
+  const el=e.target,c=s=>el.closest(s);if(c(".modal"))return;
+  let x;const t=P.tasks.find(t=>t.id===sel);
+  if(x=c("[data-edit]"))editList(P.lists.find(l=>l.id===x.dataset.edit));
+  else if(c("[data-addlist]"))editList();
+  else if(x=c("[data-f]")){filter=x.dataset.f;if(!["list","kanban"].includes(view))view="list";render()}
+  else if(x=c("[data-v],[data-view]")){view=x.dataset.v||x.dataset.view;render()}
+  else if(x=c("[data-open]"))edit(P.tasks.find(t=>t.id===+x.dataset.open));
+  else if(x=c("[data-id]")){const i=P.tasks.find(t=>t.id===+x.dataset.id);sel=i.id;if(el.hasAttribute("data-check"))i.done=!i.done;commit()}
+  else if(x=c("[data-day]")){const h=Math.min(22,Math.max(0,Math.floor((e.clientY-x.getBoundingClientRect().top)/48))),f=n=>String(n).padStart(2,"0")+":00";edit(null,{event:true,date:x.dataset.day,time:f(h),end:f(h+1)})}
+  else if(x=c("[data-week]")){week=+x.dataset.week?week+ +x.dataset.week:0;render()}
+  else if(x=c("[data-sub]")){const s=t.subtasks[x.dataset.sub];s.done=!s.done;commit()}
+  else if(c("[data-pri]")){t.priority={low:"medium",medium:"high",high:"low"}[t.priority];commit()}
+  else if(c("[data-del]")){if(confirm("Delete?")){P.tasks=P.tasks.filter(i=>i!==t);sel=null;commit()}}
+  else if(c("[data-close]")){sel=null;render()}
+  else if(x=c("[data-new]"))edit(null,{event:x.dataset.new==="event"});
+  else if(c("#focusQuickAddBtn"))edit(null,{event:true,time:"09:00",end:"10:00"});
+  else if(x=c("[data-h]")){const d=P.habits[x.dataset.h].days,i=d.indexOf(x.dataset.d);i<0?d.push(x.dataset.d):d.splice(i,1);commit()}
+  else if(x=c("[data-habit]")){const h=P.habits[x.dataset.habit];modal("Habit",[["name","Name","text",h?.name||""]],v=>{if(!v.name.trim())return false;h?h.name=v.name:P.habits.push({name:v.name,days:[]})},h&&(()=>P.habits.splice(P.habits.indexOf(h),1)))}
+  else if(x=c("[data-course]"))courseM(P.courses.find(c=>c.id===x.dataset.course));
+  else if(x=c("[data-exam]"))examM(P.tasks.find(t=>t.id===+x.dataset.exam));
+  else if(c("[data-log]"))logM();
+  else if(x=c("[data-mini]")){week=Math.floor((new Date(x.dataset.mini)-new Date(day(-wd(day()))))/864e5/7);view="calendar";render()}
+  else if(c("#pomoToggle,[data-pomo]"))toggle();
+  else if(c("[data-reset]"))reset();
+  else if(c("#syncBtn")){commit();$("#syncBtn").textContent="✓";setTimeout(()=>$("#syncBtn").textContent="↻",1200)}
+  else if(c('[title="Notifications"]')){const a=P.tasks.filter(t=>!t.done&&(t.event?occurs(t,day()):t.date<=day()));alert(a.map(t=>`${t.time||"—"}  ${t.title}`).join("\n")||"Nothing for today.")}
+  else if(c(".sidebar-bottom .nav-item,.user-card,.topbar .avatar"))settings();
+});
+$("#quickAddForm").addEventListener("submit",e=>{e.preventDefault();const title=$("#quickAddInput").value.trim();if(!title)return;
+  const t={id:uid(),title,priority:"medium",date:day(),time:"",tag:P.lists.some(l=>l.id===filter)?filter:P.lists[0]?.id||"",notes:"",subtasks:[]};
+  P.tasks.unshift(t);sel=t.id;$("#quickAddInput").value="";commit()});
+$("#searchInput").addEventListener("input",render);
+document.addEventListener("change",e=>{if(e.target.id==="sc")db.sc=e.target.value});
+document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$(".modal"))return;
+  if(e.key==="n"){e.preventDefault();$("#quickAddInput").focus()}if(e.key==="c")$("#focusQuickAddBtn").click();if(e.key==="t"){week=0;view="calendar";render()}});
+$("#focusQuickAddBtn").textContent="＋ New Event";$("#quickAddInput").placeholder="Add a task…";$(".user-meta .sub").textContent="Profile · Settings";$(".amber-dot")?.remove();
+
+function mini(){let f=day();while(dn(f)>1)f=day(-1,f);const k=mk(f),st=day(-wd(day())),cells=[];
+  for(let d=f;mk(d)===k;d=day(1,d))cells.push(d);
+  return`<div class="mini"><b>${fmt(f,{month:"long",year:"numeric"})}</b><div class="mg">${[0,1,2,3,4,5,6].map(i=>`<i>${fmt(day(i,st),{weekday:"narrow"})}</i>`).join("")}${'<span></span>'.repeat(wd(f))}${cells.map(d=>`<span class="mc ${d===day()?"now":""}" data-mini="${d}">${dn(d)}</span>`).join("")}</div></div>`}
+const daysTo=d=>Math.round((new Date(d+"T12:00")-new Date(day()+"T12:00"))/864e5);
+const sum=a=>a.reduce((x,s)=>x+s.min,0), hrs=m=>(m/60).toFixed(1);
+function study(){
+  const wk=sum(P.study.filter(s=>s.date>=day(-wd(day())))),all=Math.max(1,sum(P.study));
+  const exams=P.tasks.filter(t=>t.kind==="exam"&&t.date>=day()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const sc=`<select id="sc" class="b"><option value="">No course</option>${P.courses.map(c=>`<option value="${esc(c.id)}" ${c.id===db.sc?"selected":""}>${esc(c.name)}</option>`).join("")}</select>`;
+  return`<div class="quad"><div class="kanban-col"><h3>This week</h3><b style="font-size:30px">${hrs(wk)}h</b> / ${P.goal}h<div class="bar"><i style="width:${Math.min(100,wk/(P.goal*.6))}%"></i></div><div class="row" style="margin-top:10px"><button class="b" data-log>＋ Log session</button></div></div>
+  <div class="kanban-col" style="text-align:center"><h3>Focus timer</h3><div id="phase"></div><div id="big" style="font-size:44px"></div>${sc} <button class="b" id="bigBtn" data-pomo></button> <button class="b" data-reset>Reset</button></div>
+  <div class="kanban-col"><h3>Courses <button class="b" data-course="new">＋</button></h3>${P.courses.map(c=>{const o=P.tasks.filter(t=>t.tag===c.id&&!t.event&&!t.done).length,m=sum(P.study.filter(s=>s.course===c.id));
+    return`<div class="task-row" data-course="${esc(c.id)}"><div class="task-left"><span class="dot" style="background:${esc(c.color)}"></span><div dir="auto"><b>${esc(c.name)}</b><br><small>${esc(c.teacher||"")} ${c.credits?"· "+esc(c.credits)+" cr":""} · ${o} open tasks</small></div></div><div class="task-meta"><span class="chip">${hrs(m)}h</span></div></div><div class="bar"><i style="width:${m/all*100}%;background:${esc(c.color)}"></i></div>`}).join("")||"Add your first course."}</div>
+  <div class="kanban-col"><h3>Exams <button class="b" data-exam="new">＋</button></h3>${exams.map(t=>{const n=daysTo(t.date);return`<div class="task-row" data-exam="${+t.id}"><div class="task-left"><div class="task-title" dir="auto">${esc(t.title)}</div></div><div class="task-meta"><span class="chip">${fd(t.date)} ${t.time}</span><span class="chip ${n<=3?"amber":""}">${n===0?"Today":"D-"+n}</span></div></div>`}).join("")||"No upcoming exams."}</div></div>`}
+const courseM=c=>modal(c?"Edit course":"New course",[["name","Course name","text",c?.name||""],["teacher","Teacher","text",c?.teacher||""],["credits","Credits","number",c?.credits||""],["color","Color","color",c?.color||"#8B7CFF"]],v=>{if(!v.name.trim())return false;c?Object.assign(c,v):P.courses.push({id:"c"+uid(),...v})},c&&(()=>{P.courses=P.courses.filter(x=>x!==c);P.tasks=P.tasks.filter(t=>t.tag!==c.id);P.study=P.study.filter(s=>s.course!==c.id)}));
+function examM(t){if(!P.courses.length)return alert("Add a course first.");
+  const e=t||{id:uid(),kind:"exam",event:true,priority:"high",date:day(7),time:"09:00",end:"11:00",course:P.courses[0].id,place:"",notes:"",subtasks:[]};
+  modal(t?"Edit exam":"New exam",[["course","Course","select",e.course,P.courses.map(c=>[c.id,c.name])],["date","Date","date",e.date],["time","Start","time",e.time],["end","End","time",e.end],["place","Location","text",e.place],["notes","Topics / notes","textarea",e.notes]],v=>{
+    if(v.end<=v.time){alert("End must be after start.");return false}
+    Object.assign(e,v,{tag:v.course,title:"📝 "+P.courses.find(c=>c.id===v.course).name});if(!t)P.tasks.unshift(e)},t&&(()=>P.tasks=P.tasks.filter(x=>x!==t)))}
+function logM(){if(!P.courses.length)return alert("Add a course first.");
+  modal("Log study session",[["course","Course","select",db.sc||P.courses[0].id,P.courses.map(c=>[c.id,c.name])],["date","Date","date",day()],["min","Minutes","number",30]],v=>{const m=Math.round(+v.min);if(!(m>0))return false;P.study.push({date:v.date,course:v.course,min:m})})}
+const redraw=()=>{if(!$(".modal")&&document.activeElement.tagName!=="INPUT")render()};setInterval(redraw,60000);render();
+</script>
+</body>
+</html>
