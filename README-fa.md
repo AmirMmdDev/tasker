@@ -4,7 +4,7 @@
 [![English Readme](https://img.shields.io/badge/English-Readme-green?style=flat)](https://github.com/AmirMmdDev/tasker/blob/main/README.md)
 [![Persian Readme](https://img.shields.io/badge/Persian-Readme-green?style=flat)](https://github.com/AmirMmdDev/tasker/blob/main/README-fa.md)
 
-[![Download | Windows](https://img.shields.io/badge/Download-Windows-0078D6?style=flat&logo=windows&logoColor=white)](https://github.com/AmirMmdDev/tasker/releases/tag/beta)
+[![Download | Windows](https://img.shields.io/badge/Download-Windows-0078D6?style=flat&logo=windows&logoColor=white)](https://github.com/AmirMmdDev/tasker/releases/download/1.0.2/)
 <div dir="rtl">
 
 # Tasker
