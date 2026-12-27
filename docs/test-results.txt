@@ -1,0 +1,41 @@
+PASS startup
+PASS quick task and IPC save
+PASS task completion
+PASS undo
+PASS redo
+PASS old completion excluded from today
+PASS global search includes notes and future
+PASS recurring event in upcoming
+PASS late events remain in calendar bounds
+PASS calendar day
+PASS calendar 3days
+PASS calendar month
+PASS calendar year
+PASS calendar agenda
+PASS calendar week
+PASS clock classic
+PASS clock ring
+PASS clock flip
+PASS timer countdown
+PASS style change preserves session
+PASS pause preserves time
+PASS reset timer
+PASS focus completion logs and enters break
+PASS profile change pauses old timer
+PASS create project
+PASS create numeric habit
+PASS increment habit
+PASS create course
+PASS study log
+PASS course deletion preserves study and tasks
+PASS restore course and link
+PASS soft delete
+PASS restore task
+PASS analytics
+PASS settings language theme clock
+PASS small viewport no horizontal page overflow
+PASS no UI exceptions
+PASS legacy JSON migration
+PASS timer restore on reload
+PASS damaged JSON read-only
+40 UI checks passed

@@ -1,0 +1,64 @@
+name: Tasker Windows release
+on:
+  push:
+    tags: ['v2.0.0']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tasker-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  ui-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python ui/build.py
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/test_ui.py
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - run: choco install nsis -y --no-progress
+      - name: Compile app and installer
+        shell: pwsh
+        run: ./scripts/build-release.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tasker-2.0.0-Windows-x64
+          if-no-files-found: error
+          path: |
+            dist/Tasker-2.0.0-Setup-x64.exe
+            dist/Tasker-2.0.0-Setup-x64.exe.sha256
+  create-release:
+    if: github.ref == 'refs/tags/v2.0.0'
+    needs: [ui-tests, windows-build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Tasker-2.0.0-Windows-x64
+          path: dist
+      - name: Verify installer checksum
+        working-directory: dist
+        run: sha256sum -c Tasker-2.0.0-Setup-x64.exe.sha256
+      - name: Create draft release with installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v2.0.0 \
+            dist/Tasker-2.0.0-Setup-x64.exe \
+            dist/Tasker-2.0.0-Setup-x64.exe.sha256 \
+            --verify-tag --draft --title 'Tasker 2.0.0' \
+            --notes-file docs/RELEASE-2.0.0.md

@@ -1,79 +1,39 @@
+# Tasker 2.0.0 | نسخه توسعه
 
-### Badges
+بازطراحی بر پایه سورس نسخه 1.2.1 پروژه مشترک AmirMmdDev و NYCDevM. بدون قابلیت‌های AI، بدون نیاز به اکانت و با حفظ رویکرد محلی. این بسته سورس و پیش‌نمایش است، نه فایل نصب تأییدشده ویندوز.
 
-[![English Readme](https://img.shields.io/badge/English-Readme-green?style=flat)](https://github.com/AmirMmdDev/tasker/blob/main/README.md)
-[![Persian Readme](https://img.shields.io/badge/Persian-Readme-green?style=flat)](https://github.com/AmirMmdDev/tasker/blob/main/README-fa.md)
+## تست سریع
 
-[![Download | Windows](https://img.shields.io/badge/Download-Windows-0078D6?style=flat&logo=windows&logoColor=white)](https://github.com/AmirMmdDev/tasker/releases/tag/1.0.2)
-<div dir="rtl">
+فایل `Tasker-preview.html` را در مرورگر جدید Edge یا Chrome باز کنید. در پیش‌نمایش اطلاعات در حافظه محلی مرورگر ذخیره می‌شود. در صورت محدودیت ذخیره‌سازی فایل محلی، در پوشه پروژه دستور `python -m http.server 8000` را اجرا کرده و `http://localhost:8000/Tasker-preview.html` را باز کنید. برای انتقال داده بین پیش‌نمایش و نسخه دسکتاپ از پشتیبان JSON استفاده کنید.
 
-# Tasker
+## سه مدل ساعت
 
-برنامه‌ی دسکتاپ ویندوز برای مدیریت کارها، رویدادها و عادت‌ها، ساخته‌شده با Rust (کتابخانه‌های `tao` و `wry` روی WebView2) و رابط کاربری HTML/CSS/JavaScript.
+از بخش Focus، Study، پنل کناری یا Settings → Clock style می‌توان مدل Classic، Ring و Flip Clock را انتخاب کرد. تغییر ظاهر، جلسه در حال اجرا را قطع نمی‌کند. مدل Ring در پومودورو با کاهش زمان، نوار دور ساعت را کم می‌کند. در Stopwatch نوار نشانگر ثانیه‌های دقیقه است. مدل Flip Clock انیمیشن تغییر رقم دارد.
 
-## امکانات
-- کار با اولویت، تاریخ، ساعت، توضیحات و زیرکار
-- تقویم هفتگی با رویدادهای ساعت‌دار، تمام‌روز، روزانه و هفتگی
-- ماتریس آیزنهاور، تایمر پومودورو و پیگیری عادت
-- بخش درسی: دروس، تاریخ امتحان‌ها با شمارش معکوس، تایمر تمرکز با ثبت زمان مطالعه‌ی هر درس و هدف هفتگی
-- تقویم میلادی یا شمسی که از Settings قابل تغییر است
-- لیست‌های دلخواه، جستجو و چند پروفایل
-- میانبرها: `n` کار جدید، `c` رویداد جدید، `t` تقویم این هفته
-- ذخیره‌ی داده روی کامپیوتر خودتان (بدون همگام‌سازی ابری)
+## ساخت برنامه
 
-## پیش‌نیازها
-- ویندوز ۱۰ یا ۱۱ نسخه‌ی ۶۴ بیتی
-- Microsoft Edge WebView2 Runtime (روی بیشتر سیستم‌ها از قبل نصب است)
+در ویندوز، Rust stable با ابزارهای C++ Build Tools و WebView2 Runtime را نصب کنید. برای نصب‌کننده NSIS نیز لازم است. در PowerShell و ریشه پروژه:
 
-## نصب
-۱. فایل `Tasker-Setup.exe` را اجرا کنید. فایل امضای دیجیتال ندارد و ممکن است SmartScreen هشدار دهد (**More info** و سپس **Run anyway**).
-
-۲. محل نصب و در صورت تمایل یک فایل `.ico` برای شورتکات‌ها انتخاب کنید.
-
-۳. برنامه را از دسکتاپ یا Start Menu باز کنید.
-
-## طرز استفاده
-- **کار سریع:** در کادر Add a task بنویسید و Enter بزنید.
-- **رویداد:** روی **New Event** یا یک خانه‌ی خالی تقویم کلیک کنید.
-- **ویرایش و حذف:** مورد را انتخاب کنید و از پنل راست استفاده کنید.
-- **لیست‌ها:** با **New list** بسازید و با ✎ ویرایش کنید.
-- **تنظیمات:** نام، پروفایل‌ها و زمان پومودورو.
-
-## داده‌ها
-داده‌ها در `%APPDATA%\Tasker\tasks.json` ذخیره می‌شوند. برای پشتیبان‌گیری، برنامه را ببندید و این فایل را کپی کنید. حذف برنامه آن را پاک نمی‌کند. پروفایل‌ها رمز عبور ندارند.
-
-## ساخت از سورس
-به Rust (با target زیر)، MinGW-w64 و NSIS نیاز دارید.
-
-<div dir="ltr">
-
-```
-rustup target add x86_64-pc-windows-gnu
-cargo build --release --target x86_64-pc-windows-gnu
-makensis installer\tasker.nsi
+```powershell
+cargo test
+cargo build --release
+.\target\release\tasker.exe
+Push-Location installer
+makensis tasker.nsi
+Pop-Location
 ```
 
-</div>
+فایل Cargo.lock نسخه قبلی به عنوان پایه حفظ شده و در اولین ساخت باید با وابستگی‌های جدید به‌روزرسانی شود؛ تا قبل از این کار از گزینه `--locked` استفاده نکنید. ساخت خودکار ویندوز در `.github/workflows/ci.yml` قرار دارد، اما در این محیط اجرا نشده است.
 
-خروجی در `installer\Tasker-Setup.exe` ساخته می‌شود.
+## داده و امنیت
 
-## ساختار پروژه
-<div dir="ltr">
+قبل از ارتقا، از فایل `%APPDATA%\Tasker\tasks.json` نسخه پشتیبان بگیرید. نسخه جدید فایل قدیمی معتبر را به SQLite منتقل می‌کند و آن را حذف نمی‌کند. بکاپ دستی و روزانه، بازیابی، حالت فقط خواندنی برای داده خراب و سطل زباله در نظر گرفته شده است. پایگاه داده محلی است و رمزنگاری نشده است. گزینه `--portable` داده‌ها را در پوشه TaskerData کنار فایل اجرایی نگه می‌دارد. در صورت بسته بودن برنامه اعلان زمان‌بندی‌شده تضمین نمی‌شود.
 
-```
-src/main.rs              window and data storage
-ui/index.html            interface and app logic
-installer/tasker.nsi     Windows installer script
-```
+## وضعیت توسعه
 
-</div>
+۴۰ تست رابط و منطق در Chromium با شبیه‌سازی IPC موفق شدند. اجرای Rust، WebView2، SQLite بومی، اعلان واقعی ویندوز، NSIS و مصرف RAM/CPU هنوز نیاز به تست روی ویندوز دارند. جزئیات امکانات تکمیل‌شده و باقی‌مانده در `docs/IMPLEMENTATION.md` آمده‌اند.
 
-## محدودیت‌ها
-- کشیدن و رها کردن، نمای ماهانه و دعوت افراد وجود ندارد.
-- ویرایش یا حذف رویداد تکرارشونده روی کل سری اعمال می‌شود.
-</div>
 
-## سازندگان
+## Release 2.0.0
 
-- [@AmirMmdDev](https://github.com/AmirMmdDev)
-- [@NYCDevM](https://github.com/NYCDevM)
+Windows setup build and GitHub Releases workflow: [docs/RELEASE-BUILD.md](docs/RELEASE-BUILD.md).
