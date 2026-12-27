@@ -60,7 +60,6 @@ installer/tasker.nsi     Windows installer script
 ## Known limitations
 - No drag and drop, month view or invitations
 - Editing or deleting a repeating event affects the whole series
-- Not yet tested on a physical Windows machine
 ## Authors
 
 - [@AmirMmdDev](https://github.com/AmirMmdDev)
